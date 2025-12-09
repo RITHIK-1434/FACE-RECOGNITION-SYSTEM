@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Face Recognition System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Face Recognition - Duplicate Detection</h1>
+        <p class="subtitle">Upload images and detect duplicates</p>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="message">
+                    {% for msg in messages %}
+                        <p>{{ msg }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="upload-box">
+            <form action="{{ url_for('upload_file') }}" method="post" enctype="multipart/form-data">
+                <input type="file" name="files[]" multiple accept="image/*" required>
+                <button type="submit">Upload Images</button>
+            </form>
+        </div>
+
+        <div class="buttons">
+            <a href="{{ url_for('detect_duplicates') }}" class="btn-blue">Detect Duplicates</a>
+            <a href="{{ url_for('clear_all') }}" class="btn-red">Clear All</a>
+        </div>
+
+        {% if show_results %}
+        <div class="results">
+            <h2>Results</h2>
+            <div class="stats">
+                <div class="stat">
+                    <h3>{{ total_images }}</h3>
+                    <p>Total Images</p>
+                </div>
+                <div class="stat">
+                    <h3>{{ total_faces }}</h3>
+                    <p>Faces Found</p>
+                </div>
+                <div class="stat">
+                    <h3>{{ duplicate_count }}</h3>
+                    <p>Duplicate Groups</p>
+                </div>
+            </div>
+
+            {% if duplicates %}
+            <h3>Duplicate Groups:</h3>
+            {% for group in duplicates %}
+            <div class="duplicate-box">
+                <h4>Group {{ loop.index }}</h4>
+                <table>
+                    <tr>
+                        <th>Image Name</th>
+                        <th>Faces</th>
+                        <th>Preview</th>
+                    </tr>
+                    {% for img in group %}
+                    <tr>
+                        <td>{{ img.name }}</td>
+                        <td>{{ img.faces }}</td>
+                        <td><img src="{{ url_for('static', filename='../uploads/' + img.name) }}" width="100"></td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+            {% endfor %}
+            {% else %}
+            <p class="no-dup">No duplicates found!</p>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="gallery">
+            <h3>All Images ({{ images|length }})</h3>
+            <div class="grid">
+                {% for img in images %}
+                <div class="img-box">
+                    <img src="{{ url_for('uploaded_file', filename=img) }}">
+                    <p>{{ img }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>
